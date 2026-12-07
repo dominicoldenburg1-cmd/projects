@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brain Web demo</title>
+<style>
+body{margin:0;padding:16px;background:#EEF1F5;color:#1b2430;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:0 auto}a{color:#2457d6}
+.note{font-size:14px;color:#5b6372}svg{width:100%;height:auto;background:#fff;border-radius:14px}
+line{stroke:#b9c6d8;stroke-width:2}.n{cursor:pointer}.n circle{fill:#26323f}.n.on circle{fill:#2457d6}.n text{font-size:14px;text-anchor:middle;fill:#1b2430}.n:focus{outline:none}.n:focus circle{stroke:#d98b1f;stroke-width:4}
+section{background:#fff;border-radius:14px;padding:16px 20px;margin-top:12px}h2{margin:0 0 6px}label{display:block}form{display:flex;gap:8px;margin-top:10px}input[type=text]{flex:1;min-width:0;padding:8px;font:inherit}button{font:inherit;padding:8px 14px}
+</style></head><body><main>
+<a href="index.html">&#8592; All projects</a><h1>Brain Web</h1>
+<p class="note">A simplified demo with made-up notes. Click a circle to open its page. Changes disappear when you reload.</p>
+<svg id="web" viewBox="0 0 600 380" aria-label="Web of notes"></svg>
+<section><h2 id="t"></h2><p id="b"></p><div id="todos"></div><form id="f"><input type="text" id="new" maxlength="60" aria-label="New to-do" placeholder="Add a to-do"><button>Add</button></form></section>
+</main><script>
+var N=[{t:"My Web",x:300,y:190,b:"Everything starts here and branches out.",d:["Click another circle"]},
+{t:"Classes",x:130,y:90,p:0,b:"Notes grouped by course.",d:["Review chapter 4"]},
+{t:"Projects",x:470,y:90,p:0,b:"Things I am building.",d:["Sketch the next idea"]},
+{t:"Recipes",x:140,y:300,p:0,b:"Dinners worth repeating.",d:["Buy ingredients for chili"]},
+{t:"Ideas",x:460,y:300,p:0,b:"Loose thoughts to sort later.",d:[]},
+{t:"Chili",x:60,y:190,p:3,b:"Beans, tomatoes, onion, spices. Simmer 40 minutes.",d:["Try it with cornbread"]},
+{t:"Garden box",x:545,y:185,p:2,b:"A small cedar planter for herbs.",d:["Measure the windowsill"]}];
+var cur=0,done={},NS="http://www.w3.org/2000/svg",web=document.getElementById("web");
+function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e}
+N.forEach(function(n){if(n.p!==undefined)web.appendChild(el("line",{x1:n.x,y1:n.y,x2:N[n.p].x,y2:N[n.p].y}))});
+var G=N.map(function(n,i){var g=el("g",{class:"n",tabindex:0,role:"button"});g.appendChild(el("circle",{cx:n.x,cy:n.y,r:i?22:32}));var t=el("text",{x:n.x,y:n.y+(i?42:52)});t.textContent=n.t;g.appendChild(t);
+g.onclick=function(){show(i)};g.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();show(i)}};web.appendChild(g);return g});
+function show(i){cur=i;var n=N[i];G.forEach(function(g,j){g.classList.toggle("on",i===j)});document.getElementById("t").textContent=n.t;document.getElementById("b").textContent=n.b;
+var box=document.getElementById("todos");box.textContent="";n.d.forEach(function(x,j){var l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=!!done[i+"-"+j];c.onchange=function(){done[i+"-"+j]=c.checked};l.appendChild(c);l.appendChild(document.createTextNode(" "+x));box.appendChild(l)})}
+document.getElementById("f").onsubmit=function(e){e.preventDefault();var v=document.getElementById("new");if(v.value.trim()){N[cur].d.push(v.value.trim());v.value="";show(cur)}};
+show(0);
+</script></body></html>

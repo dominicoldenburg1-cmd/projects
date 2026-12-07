@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Price Book demo</title>
+<style>
+body{margin:0;padding:16px;background:#f3f7f2;color:#17251e;font:16px/1.5 system-ui,sans-serif}main{max-width:640px;margin:0 auto}a{color:#1f5c46}
+.note{font-size:14px;color:#55675d}#items{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;padding:8px 14px;border:1px solid #bcd0c3;background:#fff;color:inherit;border-radius:999px;cursor:pointer}button[aria-pressed=true]{background:#1f5c46;color:#fff}
+section{background:#fff;border-radius:14px;padding:16px;margin-top:14px}svg{width:100%;height:auto}svg text{font-size:13px;fill:#55675d}h2{margin:0}
+</style></head><body><main>
+<a href="index.html">&#8592; All projects</a><h1>Price Book</h1>
+<p class="note">A demo with made-up purchases. Pick an item to see what was paid over time.</p>
+<div id="items"></div>
+<section><h2 id="t"></h2><p id="s" aria-live="polite"></p><svg id="c" viewBox="0 0 600 260" role="img" aria-label="Price history chart"></svg></section>
+</main><script>
+var M=["Jan","Mar","May","Jul","Sep","Nov"];
+var D=[["Eggs, dozen",[3.49,3.99,3.29,2.99,2.79,2.49]],["Milk, gallon",[3.19,3.19,3.29,3.39,3.39,3.49]],["Coffee, 12 oz",[7.99,8.49,8.99,9.49,8.99,9.99]],["Pasta, 16 oz",[1.25,1.25,1.00,1.25,1.39,1.00]]];
+var $=function(i){return document.getElementById(i)},money=function(v){return "$"+v.toFixed(2)};
+function show(i){var n=D[i][0],p=D[i][1],lo=Math.min.apply(0,p),hi=Math.max.apply(0,p),last=p[p.length-1],avg=p.reduce(function(a,b){return a+b})/p.length;
+Array.prototype.forEach.call($("items").children,function(b,j){b.setAttribute("aria-pressed",i===j)});
+$("t").textContent=n;$("s").textContent="Last paid "+money(last)+". Typical "+money(avg)+". "+(last<avg?"Below your typical price.":"Above your typical price.");
+var X=function(k){return 50+k*104},Y=function(v){return 200-(v-lo)/((hi-lo)||1)*160};
+var h='<polyline fill="none" stroke="#1f5c46" stroke-width="3" points="'+p.map(function(v,k){return X(k)+","+Y(v)}).join(" ")+'"/>';
+p.forEach(function(v,k){h+='<circle cx="'+X(k)+'" cy="'+Y(v)+'" r="5" fill="#1f5c46"/><text text-anchor="middle" x="'+X(k)+'" y="'+(Y(v)-12)+'">'+money(v)+'</text><text text-anchor="middle" x="'+X(k)+'" y="240">'+M[k]+'</text>'});
+$("c").innerHTML=h}
+D.forEach(function(d,i){var b=document.createElement("button");b.textContent=d[0];b.onclick=function(){show(i)};$("items").appendChild(b)});show(0);
+</script></body></html>
